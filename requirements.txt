@@ -1,0 +1,2 @@
+# YouTube Video Downloader Requirements
+yt-dlp>=2024.1.1
