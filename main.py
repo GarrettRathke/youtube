@@ -15,7 +15,11 @@ class YouTubeDownloader:
         self.ydl_opts = {
             # Best video up to 720p + best audio, merged by ffmpeg (YouTube rarely serves
             # combined streams anymore); fall back to a single combined file.
-            'format': 'bestvideo[height<=720]+bestaudio/best[height<=720]/best',
+            # Prefer H.264 video + AAC audio: YouTube often ranks AV1/VP9 highest, and many
+            # players (e.g. stock Linux players) play only the audio of an AV1/VP9 mp4.
+            'format': ('bestvideo[height<=720][vcodec^=avc1]+bestaudio[ext=m4a]/'
+                       'bestvideo[height<=720][vcodec^=avc1]+bestaudio/'
+                       'bestvideo[height<=720]+bestaudio/best[height<=720]/best'),
             'merge_output_format': 'mp4',
             # YouTube requires a JS runtime to solve signature challenges; use Node.
             'js_runtimes': {'node': {}},
@@ -113,7 +117,10 @@ def download_facebook_reel(url: str,
     output_dir.mkdir(parents=True, exist_ok=True)
 
     ydl_opts = {
-        'format': 'bestvideo+bestaudio/best',
+        # Prefer H.264 + AAC so the merged mp4 plays everywhere (see YouTubeDownloader).
+        'format': ('bestvideo[vcodec^=avc1]+bestaudio[ext=m4a]/'
+                   'bestvideo[vcodec^=avc1]+bestaudio/'
+                   'bestvideo+bestaudio/best'),
         'merge_output_format': 'mp4',
         'outtmpl': str(output_dir / '%(title)s.%(ext)s'),
         'noplaylist': True,
